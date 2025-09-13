@@ -1,28 +1,46 @@
-import React, { useState, useEffect } from 'react'
-import { Routes, Route } from 'react-router-dom'
-import AppShell from './components/AppShell'
-import HomePage from './pages/HomePage'
-import LearnPage from './pages/LearnPage'
-import ScamDetectorPage from './pages/ScamDetectorPage'
-import WalletGuidePage from './pages/WalletGuidePage'
-import ProfilePage from './pages/ProfilePage'
-import OnboardingPage from './pages/OnboardingPage'
+import React, { useState } from 'react'
+import Header from './components/Header'
+import Hero from './components/Hero'
+import Features from './components/Features'
+import LearningModule from './components/LearningModule'
+import ScamDetector from './components/ScamDetector'
+import PersonalizedPath from './components/PersonalizedPath'
+import WalletGuides from './components/WalletGuides'
+import UserProfile from './components/UserProfile'
 import { UserProvider } from './context/UserContext'
 
 function App() {
+  const [currentView, setCurrentView] = useState('home')
+
+  const renderView = () => {
+    switch (currentView) {
+      case 'learn':
+        return <LearningModule />
+      case 'scam-detector':
+        return <ScamDetector />
+      case 'paths':
+        return <PersonalizedPath />
+      case 'wallets':
+        return <WalletGuides />
+      case 'profile':
+        return <UserProfile />
+      default:
+        return (
+          <>
+            <Hero onGetStarted={() => setCurrentView('paths')} />
+            <Features onFeatureClick={setCurrentView} />
+          </>
+        )
+    }
+  }
+
   return (
     <UserProvider>
-      <div className="min-h-screen gradient-bg">
-        <AppShell>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/onboarding" element={<OnboardingPage />} />
-            <Route path="/learn" element={<LearnPage />} />
-            <Route path="/scam-detector" element={<ScamDetectorPage />} />
-            <Route path="/wallet-guide" element={<WalletGuidePage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-          </Routes>
-        </AppShell>
+      <div className="min-h-screen bg-crypto-dark">
+        <Header currentView={currentView} onNavigate={setCurrentView} />
+        <main className="pt-16">
+          {renderView()}
+        </main>
       </div>
     </UserProvider>
   )
