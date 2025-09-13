@@ -1,79 +1,59 @@
 import React from 'react'
 
-export default function ProgressBar({ 
-  value, 
-  max = 100, 
-  variant = 'linear',
-  size = 'md',
-  showPercentage = true,
-  className = '' 
-}) {
-  const percentage = Math.round((value / max) * 100)
-  
+const ProgressBar = ({ value, max = 100, variant = 'linear', className = '' }) => {
+  const percentage = Math.min((value / max) * 100, 100)
+
   if (variant === 'circular') {
-    const radius = size === 'sm' ? 20 : size === 'lg' ? 35 : 30
+    const radius = 45
     const circumference = 2 * Math.PI * radius
     const strokeDashoffset = circumference - (percentage / 100) * circumference
-    
+
     return (
-      <div className={`relative ${className}`}>
-        <svg
-          className="transform -rotate-90"
-          width={radius * 2 + 10}
-          height={radius * 2 + 10}
-        >
+      <div className={`relative w-24 h-24 ${className}`}>
+        <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
           <circle
-            cx={radius + 5}
-            cy={radius + 5}
+            cx="50"
+            cy="50"
             r={radius}
             stroke="currentColor"
-            strokeWidth="3"
+            strokeWidth="8"
             fill="transparent"
-            className="text-gray-200"
+            className="text-white/20"
           />
           <circle
-            cx={radius + 5}
-            cy={radius + 5}
+            cx="50"
+            cy="50"
             r={radius}
             stroke="currentColor"
-            strokeWidth="3"
+            strokeWidth="8"
             fill="transparent"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
-            className="text-accent transition-all duration-300"
+            className="text-accent transition-all duration-500 ease-in-out"
             strokeLinecap="round"
           />
         </svg>
-        {showPercentage && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-xs font-medium text-text-primary">{percentage}%</span>
-          </div>
-        )}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="text-lg font-semibold text-white">{Math.round(percentage)}%</span>
+        </div>
       </div>
     )
   }
-  
-  // Linear progress bar
-  const heights = {
-    sm: 'h-1',
-    md: 'h-2',
-    lg: 'h-3'
-  }
-  
+
   return (
     <div className={`w-full ${className}`}>
-      {showPercentage && (
-        <div className="flex justify-between text-sm text-text-secondary mb-1">
-          <span>Progress</span>
-          <span>{percentage}%</span>
-        </div>
-      )}
-      <div className={`w-full bg-gray-200 rounded-full ${heights[size]}`}>
+      <div className="flex justify-between text-sm text-white/70 mb-2">
+        <span>Progress</span>
+        <span>{Math.round(percentage)}%</span>
+      </div>
+      <div className="w-full bg-white/20 rounded-full h-2">
         <div
-          className={`bg-accent ${heights[size]} rounded-full transition-all duration-300`}
+          className="bg-gradient-to-r from-accent to-primary h-2 rounded-full transition-all duration-500 ease-in-out"
           style={{ width: `${percentage}%` }}
         />
       </div>
     </div>
   )
 }
+
+export default ProgressBar

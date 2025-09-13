@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Menu, X, BookOpen, Shield, Wallet, User, Home } from 'lucide-react'
+import { Menu, X, Home, BookOpen, Shield, Wallet, User } from 'lucide-react'
 
-export default function AppShell({ children, variant = 'default' }) {
+const AppShell = ({ children, variant = 'default' }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const location = useLocation()
 
@@ -14,20 +14,20 @@ export default function AppShell({ children, variant = 'default' }) {
     { name: 'Profile', href: '/profile', icon: User },
   ]
 
-  const isActive = (path) => location.pathname === path
+  const isCurrentPath = (path) => location.pathname === path
 
   return (
-    <div className="min-h-screen bg-bg">
+    <div className="min-h-screen flex flex-col">
       {/* Header */}
-      <header className={`${variant === 'transparentHeader' ? 'bg-transparent' : 'bg-surface shadow-card'} sticky top-0 z-50`}>
+      <header className={`${variant === 'transparentHeader' ? 'bg-transparent' : 'bg-white/10 backdrop-blur-md'} border-b border-white/20 sticky top-0 z-50`}>
         <div className="max-w-screen-xl mx-auto px-6">
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
             <Link to="/" className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-gradient-to-br from-accent to-primary rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold text-sm">CS</span>
               </div>
-              <span className="text-xl font-bold text-text-primary">CryptoSensei</span>
+              <span className="font-bold text-xl text-white">CryptoSensei</span>
             </Link>
 
             {/* Desktop Navigation */}
@@ -38,13 +38,13 @@ export default function AppShell({ children, variant = 'default' }) {
                   <Link
                     key={item.name}
                     to={item.href}
-                    className={`flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                      isActive(item.href)
-                        ? 'bg-primary text-white'
-                        : 'text-text-secondary hover:text-text-primary hover:bg-gray-100'
+                    className={`flex items-center space-x-2 px-3 py-2 rounded-lg transition-custom ${
+                      isCurrentPath(item.href)
+                        ? 'bg-white/20 text-white'
+                        : 'text-white/80 hover:text-white hover:bg-white/10'
                     }`}
                   >
-                    <Icon size={16} />
+                    <Icon className="w-4 h-4" />
                     <span>{item.name}</span>
                   </Link>
                 )
@@ -53,37 +53,37 @@ export default function AppShell({ children, variant = 'default' }) {
 
             {/* Mobile menu button */}
             <button
-              className="md:hidden p-2 rounded-md text-text-secondary hover:text-text-primary hover:bg-gray-100"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="md:hidden p-2 rounded-lg text-white hover:bg-white/10 transition-custom"
             >
-              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
         </div>
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden bg-surface border-t">
-            <div className="px-2 pt-2 pb-3 space-y-1">
+          <div className="md:hidden bg-white/10 backdrop-blur-md border-t border-white/20">
+            <nav className="px-6 py-4 space-y-2">
               {navigation.map((item) => {
                 const Icon = item.icon
                 return (
                   <Link
                     key={item.name}
                     to={item.href}
-                    className={`flex items-center space-x-2 px-3 py-2 rounded-md text-base font-medium ${
-                      isActive(item.href)
-                        ? 'bg-primary text-white'
-                        : 'text-text-secondary hover:text-text-primary hover:bg-gray-100'
-                    }`}
                     onClick={() => setIsMobileMenuOpen(false)}
+                    className={`flex items-center space-x-3 px-3 py-3 rounded-lg transition-custom ${
+                      isCurrentPath(item.href)
+                        ? 'bg-white/20 text-white'
+                        : 'text-white/80 hover:text-white hover:bg-white/10'
+                    }`}
                   >
-                    <Icon size={20} />
+                    <Icon className="w-5 h-5" />
                     <span>{item.name}</span>
                   </Link>
                 )
               })}
-            </div>
+            </nav>
           </div>
         )}
       </header>
@@ -94,44 +94,15 @@ export default function AppShell({ children, variant = 'default' }) {
       </main>
 
       {/* Footer */}
-      <footer className="bg-surface border-t mt-auto">
-        <div className="max-w-screen-xl mx-auto px-6 py-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div>
-              <div className="flex items-center space-x-2 mb-4">
-                <div className="w-6 h-6 bg-gradient-to-br from-primary to-accent rounded-md flex items-center justify-center">
-                  <span className="text-white font-bold text-xs">CS</span>
-                </div>
-                <span className="font-bold text-text-primary">CryptoSensei</span>
-              </div>
-              <p className="text-text-secondary small">
-                Navigate the crypto world with clarity and confidence.
-              </p>
-            </div>
-            <div>
-              <h3 className="font-semibold text-text-primary mb-4">Features</h3>
-              <ul className="space-y-2 text-text-secondary small">
-                <li>Jargon-Free Learning</li>
-                <li>Scam Detection</li>
-                <li>Wallet Guides</li>
-                <li>Personalized Paths</li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="font-semibold text-text-primary mb-4">Support</h3>
-              <ul className="space-y-2 text-text-secondary small">
-                <li>Help Center</li>
-                <li>Contact Us</li>
-                <li>Privacy Policy</li>
-                <li>Terms of Service</li>
-              </ul>
-            </div>
-          </div>
-          <div className="border-t mt-8 pt-8 text-center text-text-secondary small">
-            © 2024 CryptoSensei. All rights reserved.
+      <footer className="bg-white/5 backdrop-blur-md border-t border-white/20 py-8">
+        <div className="max-w-screen-xl mx-auto px-6">
+          <div className="text-center text-white/60">
+            <p>&copy; 2024 CryptoSensei. Navigate the crypto world with clarity and confidence.</p>
           </div>
         </div>
       </footer>
     </div>
   )
 }
+
+export default AppShell

@@ -1,380 +1,294 @@
-import React, { useState } from 'react'
-import { User, Award, BookOpen, Target, Clock, Star, Edit3, CheckCircle } from 'lucide-react'
-import { useUser } from '../context/UserContext'
-import { getAllModules } from '../data/learningModules'
+import React from 'react'
+import { User, Trophy, Target, Calendar, BookOpen, Shield, TrendingUp } from 'lucide-react'
 import ProgressBar from '../components/ProgressBar'
 import CTAButton from '../components/CTAButton'
+import { useUser } from '../context/UserContext'
 
-export default function ProfilePage() {
-  const { user, learningProgress, personalizedPath } = useUser()
-  const [showEditGoals, setShowEditGoals] = useState(false)
+const ProfilePage = () => {
+  const { user, personalizedPath, learningProgress, scamAnalysisHistory } = useUser()
 
   if (!user) {
     return (
-      <div className="max-w-screen-xl mx-auto px-6 py-8">
-        <div className="text-center py-12">
-          <User size={48} className="text-text-secondary mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-text-primary mb-2">Please complete onboarding</h2>
-          <p className="text-text-secondary">Refresh the page to start your learning journey.</p>
+      <div className="min-h-screen py-20 px-6">
+        <div className="max-w-2xl mx-auto text-center">
+          <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-8">
+            <User className="w-16 h-16 text-white/50 mx-auto mb-4" />
+            <h1 className="text-2xl font-bold text-white mb-4">
+              Create Your Profile
+            </h1>
+            <p className="text-white/70 mb-6">
+              Complete our quick onboarding to track your learning progress and get personalized recommendations.
+            </p>
+            <CTAButton to="/onboarding" className="text-lg px-8 py-4">
+              Get Started
+            </CTAButton>
+          </div>
         </div>
       </div>
     )
   }
 
-  const allModules = getAllModules()
+  // Calculate stats
   const completedModules = Object.keys(learningProgress).filter(
     moduleId => learningProgress[moduleId]?.completed
   )
-  const totalPersonalizedModules = personalizedPath.length
-  const progressPercentage = totalPersonalizedModules > 0 
-    ? (completedModules.length / totalPersonalizedModules) * 100 
+  const pathProgress = personalizedPath.length > 0 
+    ? (completedModules.filter(id => personalizedPath.some(module => module.id === id)).length / personalizedPath.length) * 100
     : 0
 
-  const getRiskToleranceColor = (risk) => {
-    switch (risk) {
-      case 'conservative': return 'text-success'
-      case 'moderate': return 'text-warning'
-      case 'aggressive': return 'text-danger'
-      default: return 'text-text-secondary'
-    }
-  }
+  const scamAnalysisCount = scamAnalysisHistory.length
+  const highRiskDetected = scamAnalysisHistory.filter(
+    analysis => analysis.result.color === 'danger'
+  ).length
 
-  const getExperienceLabel = (experience) => {
-    switch (experience) {
-      case 'complete-beginner': return 'Complete Beginner'
-      case 'some-knowledge': return 'Some Knowledge'
-      case 'intermediate': return 'Intermediate'
-      case 'advanced': return 'Advanced'
-      default: return experience
-    }
-  }
+  const joinDate = new Date(user.createdAt).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  })
 
-  const formatGoals = (goals) => {
-    const goalLabels = {
-      'investing': 'Long-term Investing',
-      'trading': 'Active Trading',
-      'defi': 'DeFi Exploration',
-      'nfts': 'NFTs & Digital Art',
-      'technology': 'Understanding Technology',
-      'career': 'Career Development'
-    }
-    return goals.map(goal => goalLabels[goal] || goal).join(', ')
-  }
-
-  const getTimeCommitmentLabel = (time) => {
-    switch (time) {
-      case '5-10-mins': return '5-10 minutes daily'
-      case '15-30-mins': return '15-30 minutes daily'
-      case '30-60-mins': return '30-60 minutes daily'
-      case 'weekend': return 'Weekends only'
-      default: return time
-    }
-  }
-
-  // Calculate learning streak (simplified)
-  const learningStreak = Math.floor(Math.random() * 15) + 1 // Mock data
-
-  // Get achievements
   const achievements = [
     {
-      id: 'first-module',
-      name: 'First Steps',
+      id: 'first_module',
+      title: 'First Steps',
       description: 'Completed your first learning module',
-      icon: '🎯',
-      earned: completedModules.length > 0
+      icon: BookOpen,
+      earned: completedModules.length > 0,
+      date: completedModules.length > 0 ? learningProgress[completedModules[0]]?.completedAt : null
     },
     {
-      id: 'blockchain-master',
-      name: 'Blockchain Master',
-      description: 'Completed blockchain fundamentals',
-      icon: '⛓️',
-      earned: completedModules.includes('blockchain-basics')
-    },
-    {
-      id: 'security-expert',
-      name: 'Security Expert',
-      description: 'Completed wallet security module',
-      icon: '🔒',
-      earned: completedModules.includes('wallet-fundamentals')
-    },
-    {
-      id: 'defi-explorer',
-      name: 'DeFi Explorer',
-      description: 'Completed DeFi basics',
-      icon: '🏦',
-      earned: completedModules.includes('defi-basics')
-    },
-    {
-      id: 'streak-week',
-      name: 'Weekly Warrior',
-      description: 'Maintained a 7-day learning streak',
-      icon: '🔥',
-      earned: learningStreak >= 7
-    },
-    {
-      id: 'halfway-hero',
-      name: 'Halfway Hero',
+      id: 'path_half',
+      title: 'Halfway There',
       description: 'Completed 50% of your learning path',
-      icon: '🚀',
-      earned: progressPercentage >= 50
+      icon: Target,
+      earned: pathProgress >= 50,
+      date: pathProgress >= 50 ? new Date().toISOString() : null
+    },
+    {
+      id: 'scam_detector',
+      title: 'Scam Hunter',
+      description: 'Used the scam detector 5 times',
+      icon: Shield,
+      earned: scamAnalysisCount >= 5,
+      date: scamAnalysisCount >= 5 ? scamAnalysisHistory[4]?.timestamp : null
+    },
+    {
+      id: 'security_expert',
+      title: 'Security Expert',
+      description: 'Detected 3 high-risk scams',
+      icon: Trophy,
+      earned: highRiskDetected >= 3,
+      date: highRiskDetected >= 3 ? new Date().toISOString() : null
     }
   ]
 
   const earnedAchievements = achievements.filter(a => a.earned)
 
   return (
-    <div className="max-w-screen-xl mx-auto px-6 py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* Profile Overview */}
-        <div className="lg:col-span-2 space-y-6">
-          
-          {/* Header */}
-          <div className="bg-surface rounded-xl shadow-card p-6">
-            <div className="flex items-center space-x-4 mb-6">
-              <div className="w-16 h-16 bg-gradient-to-br from-primary to-purple-600 rounded-full flex items-center justify-center">
-                <span className="text-white font-bold text-xl">
-                  {(user.firstName?.[0] || '') + (user.lastName?.[0] || '')}
-                </span>
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-text-primary">
-                  {user.firstName} {user.lastName}
-                </h1>
-                <p className="text-text-secondary">
-                  Crypto Learning Journey • {getExperienceLabel(user.experience)}
-                </p>
-                <div className="flex items-center space-x-4 mt-2 text-sm">
-                  <div className="flex items-center text-accent">
-                    <CheckCircle size={14} className="mr-1" />
-                    <span>{completedModules.length} modules completed</span>
-                  </div>
-                  <div className="flex items-center text-warning">
-                    <Star size={14} className="mr-1" />
-                    <span>{earnedAchievements.length} achievements</span>
-                  </div>
-                </div>
+    <div className="min-h-screen py-8 px-6">
+      <div className="max-w-screen-xl mx-auto">
+        {/* Profile Header */}
+        <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-8 mb-8">
+          <div className="flex items-start space-x-6">
+            <div className="w-20 h-20 bg-gradient-to-br from-accent to-primary rounded-full flex items-center justify-center flex-shrink-0">
+              <User className="w-10 h-10 text-white" />
+            </div>
+            <div className="flex-1">
+              <h1 className="text-3xl font-bold text-white mb-2">Your Crypto Journey</h1>
+              <div className="text-white/70 space-y-1">
+                <p>Risk Tolerance: <span className="text-white capitalize">{user.riskTolerance}</span></p>
+                <p>Goals: <span className="text-white">{user.investmentGoals.join(', ')}</span></p>
+                <p>Member since: <span className="text-white">{joinDate}</span></p>
               </div>
             </div>
-
-            {/* Progress Overview */}
-            <div className="bg-bg rounded-lg p-4">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-text-primary">Learning Path Progress</h3>
-                <span className="text-text-secondary small">
-                  {completedModules.length} of {totalPersonalizedModules}
-                </span>
-              </div>
-              <ProgressBar value={progressPercentage} className="mb-3" />
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div>
-                  <div className="text-lg font-bold text-primary">{completedModules.length}</div>
-                  <div className="text-text-secondary small">Completed</div>
-                </div>
-                <div>
-                  <div className="text-lg font-bold text-warning">{totalPersonalizedModules - completedModules.length}</div>
-                  <div className="text-text-secondary small">Remaining</div>
-                </div>
-                <div>
-                  <div className="text-lg font-bold text-accent">{learningStreak}</div>
-                  <div className="text-text-secondary small">Day Streak</div>
-                </div>
+            <div className="text-right">
+              <div className="text-white/50 text-sm mb-1">Membership</div>
+              <div className={`px-3 py-1 rounded-full text-sm ${
+                user.premiumStatus 
+                  ? 'bg-accent/20 text-accent' 
+                  : 'bg-white/10 text-white/70'
+              }`}>
+                {user.premiumStatus ? 'Premium' : 'Free'}
               </div>
             </div>
-          </div>
-
-          {/* Learning Profile */}
-          <div className="bg-surface rounded-xl shadow-card p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold text-text-primary">Learning Profile</h2>
-              <CTAButton
-                variant="outline"
-                size="sm"
-                onClick={() => setShowEditGoals(true)}
-              >
-                <Edit3 size={14} className="mr-2" />
-                Edit
-              </CTAButton>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <h3 className="font-medium text-text-primary mb-3 flex items-center">
-                  <Target size={16} className="mr-2" />
-                  Risk Tolerance
-                </h3>
-                <p className={`capitalize font-medium ${getRiskToleranceColor(user.riskTolerance)}`}>
-                  {user.riskTolerance}
-                </p>
-              </div>
-
-              <div>
-                <h3 className="font-medium text-text-primary mb-3 flex items-center">
-                  <Clock size={16} className="mr-2" />
-                  Time Commitment
-                </h3>
-                <p className="text-text-secondary">
-                  {getTimeCommitmentLabel(user.timeCommitment)}
-                </p>
-              </div>
-
-              <div className="md:col-span-2">
-                <h3 className="font-medium text-text-primary mb-3 flex items-center">
-                  <Star size={16} className="mr-2" />
-                  Learning Goals
-                </h3>
-                <p className="text-text-secondary">
-                  {formatGoals(user.investmentGoals)}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Recent Activity */}
-          <div className="bg-surface rounded-xl shadow-card p-6">
-            <h2 className="text-xl font-semibold text-text-primary mb-6">Recent Activity</h2>
-            
-            {completedModules.length === 0 ? (
-              <div className="text-center py-8">
-                <BookOpen size={32} className="text-text-secondary mx-auto mb-3" />
-                <p className="text-text-secondary">No completed modules yet</p>
-                <p className="text-text-secondary small">Start learning to see your progress here</p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {completedModules.slice(0, 5).map((moduleId) => {
-                  const module = allModules.find(m => m.id === moduleId)
-                  const completion = learningProgress[moduleId]
-                  
-                  if (!module || !completion) return null
-                  
-                  return (
-                    <div key={moduleId} className="flex items-center space-x-3 p-3 bg-bg rounded-lg">
-                      <CheckCircle size={20} className="text-success" />
-                      <div className="flex-1">
-                        <div className="font-medium text-text-primary">{module.title}</div>
-                        <div className="text-text-secondary small">
-                          Completed {new Date(completion.completedAt).toLocaleDateString()}
-                        </div>
-                      </div>
-                      <div className="text-text-secondary small">{module.estimatedTime}</div>
-                    </div>
-                  )
-                })}
-                
-                {completedModules.length > 5 && (
-                  <div className="text-center pt-3">
-                    <span className="text-text-secondary small">
-                      And {completedModules.length - 5} more completed modules
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
+        {/* Stats Grid */}
+        <div className="grid md:grid-cols-4 gap-6 mb-8">
+          <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6 text-center">
+            <BookOpen className="w-8 h-8 text-accent mx-auto mb-3" />
+            <div className="text-2xl font-bold text-white mb-1">{completedModules.length}</div>
+            <div className="text-white/70 text-sm">Modules Completed</div>
+          </div>
           
+          <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6 text-center">
+            <Target className="w-8 h-8 text-primary mx-auto mb-3" />
+            <div className="text-2xl font-bold text-white mb-1">{Math.round(pathProgress)}%</div>
+            <div className="text-white/70 text-sm">Path Progress</div>
+          </div>
+          
+          <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6 text-center">
+            <Shield className="w-8 h-8 text-success mx-auto mb-3" />
+            <div className="text-2xl font-bold text-white mb-1">{scamAnalysisCount}</div>
+            <div className="text-white/70 text-sm">Scam Checks</div>
+          </div>
+          
+          <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6 text-center">
+            <Trophy className="w-8 h-8 text-warning mx-auto mb-3" />
+            <div className="text-2xl font-bold text-white mb-1">{earnedAchievements.length}</div>
+            <div className="text-white/70 text-sm">Achievements</div>
+          </div>
+        </div>
+
+        <div className="grid lg:grid-cols-2 gap-8">
+          {/* Learning Progress */}
+          <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6">
+            <h2 className="text-xl font-semibold text-white mb-6 flex items-center">
+              <TrendingUp className="w-5 h-5 mr-3" />
+              Learning Progress
+            </h2>
+            
+            <div className="mb-6">
+              <ProgressBar value={pathProgress} variant="linear" />
+            </div>
+            
+            <div className="space-y-4">
+              <h3 className="font-medium text-white">Your Personalized Path:</h3>
+              {personalizedPath.length > 0 ? (
+                <div className="space-y-2">
+                  {personalizedPath.map((module) => (
+                    <div 
+                      key={module.id}
+                      className={`flex items-center justify-between p-3 rounded-lg ${
+                        learningProgress[module.id]?.completed
+                          ? 'bg-success/10 border border-success/30'
+                          : 'bg-white/5 border border-white/10'
+                      }`}
+                    >
+                      <span className="text-white text-sm">{module.title}</span>
+                      {learningProgress[module.id]?.completed && (
+                        <div className="w-5 h-5 bg-success rounded-full flex items-center justify-center">
+                          <span className="text-white text-xs">✓</span>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-white/60 text-center py-4">
+                  Complete onboarding to get your personalized learning path.
+                </div>
+              )}
+            </div>
+            
+            <div className="mt-6">
+              <CTAButton to="/learn" variant="outline" className="w-full">
+                Continue Learning
+              </CTAButton>
+            </div>
+          </div>
+
           {/* Achievements */}
-          <div className="bg-surface rounded-xl shadow-card p-6">
-            <h2 className="text-xl font-semibold text-text-primary mb-6 flex items-center">
-              <Award size={20} className="mr-2" />
+          <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6">
+            <h2 className="text-xl font-semibold text-white mb-6 flex items-center">
+              <Trophy className="w-5 h-5 mr-3" />
               Achievements
             </h2>
             
-            <div className="space-y-3">
-              {achievements.map((achievement) => (
-                <div
-                  key={achievement.id}
-                  className={`flex items-center space-x-3 p-3 rounded-lg transition-colors ${
-                    achievement.earned 
-                      ? 'bg-accent bg-opacity-10 border border-accent border-opacity-20' 
-                      : 'bg-gray-50 opacity-50'
-                  }`}
-                >
-                  <div className="text-2xl">{achievement.icon}</div>
-                  <div className="flex-1">
-                    <div className={`font-medium ${achievement.earned ? 'text-text-primary' : 'text-text-secondary'}`}>
-                      {achievement.name}
+            <div className="space-y-4">
+              {achievements.map((achievement) => {
+                const Icon = achievement.icon
+                return (
+                  <div 
+                    key={achievement.id}
+                    className={`flex items-center space-x-4 p-4 rounded-lg border ${
+                      achievement.earned
+                        ? 'bg-accent/10 border-accent/30'
+                        : 'bg-white/5 border-white/10 opacity-50'
+                    }`}
+                  >
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                      achievement.earned
+                        ? 'bg-accent text-white'
+                        : 'bg-white/10 text-white/50'
+                    }`}>
+                      <Icon className="w-6 h-6" />
                     </div>
-                    <div className="text-text-secondary small">
-                      {achievement.description}
+                    <div className="flex-1">
+                      <h3 className="font-medium text-white">{achievement.title}</h3>
+                      <p className="text-white/70 text-sm">{achievement.description}</p>
+                      {achievement.earned && achievement.date && (
+                        <p className="text-accent text-xs mt-1">
+                          Earned on {new Date(achievement.date).toLocaleDateString()}
+                        </p>
+                      )}
                     </div>
                   </div>
-                  {achievement.earned && (
-                    <CheckCircle size={16} className="text-accent" />
-                  )}
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
+        </div>
 
-          {/* Quick Stats */}
-          <div className="bg-surface rounded-xl shadow-card p-6">
-            <h2 className="text-xl font-semibold text-text-primary mb-6">Quick Stats</h2>
-            
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <span className="text-text-secondary">Total Modules</span>
-                <span className="font-semibold text-text-primary">{allModules.length}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-text-secondary">Completed</span>
-                <span className="font-semibold text-accent">{completedModules.length}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-text-secondary">Learning Streak</span>
-                <span className="font-semibold text-warning">{learningStreak} days</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-text-secondary">Achievements</span>
-                <span className="font-semibold text-primary">{earnedAchievements.length}/{achievements.length}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-text-secondary">Member Since</span>
-                <span className="font-semibold text-text-primary">
-                  {new Date(user.createdAt).toLocaleDateString()}
-                </span>
+        {/* Recent Activity */}
+        {scamAnalysisHistory.length > 0 && (
+          <div className="mt-8">
+            <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6">
+              <h2 className="text-xl font-semibold text-white mb-6 flex items-center">
+                <Calendar className="w-5 h-5 mr-3" />
+                Recent Activity
+              </h2>
+              
+              <div className="space-y-3">
+                {scamAnalysisHistory.slice(0, 5).map((analysis) => (
+                  <div 
+                    key={analysis.logId}
+                    className="flex items-center justify-between p-3 bg-white/5 rounded-lg border border-white/10"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <Shield className={`w-4 h-4 ${
+                        analysis.result.color === 'danger' ? 'text-danger' :
+                        analysis.result.color === 'warning' ? 'text-warning' :
+                        'text-success'
+                      }`} />
+                      <div>
+                        <div className="text-white text-sm">Scam analysis completed</div>
+                        <div className="text-white/60 text-xs">
+                          Risk: {analysis.result.riskLevel}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-white/50 text-xs">
+                      {new Date(analysis.timestamp).toLocaleDateString()}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
+        )}
 
-          {/* Premium Upgrade */}
-          {!user.premiumStatus && (
-            <div className="bg-gradient-to-br from-primary to-purple-600 rounded-xl p-6 text-white">
-              <h3 className="text-lg font-semibold mb-3">Upgrade to Premium</h3>
-              <p className="text-white text-opacity-90 small mb-4">
-                Unlock advanced features, personalized coaching, and priority support.
+        {/* Upgrade CTA */}
+        {!user.premiumStatus && (
+          <div className="mt-8">
+            <div className="bg-gradient-to-r from-accent/20 to-primary/20 backdrop-blur-md rounded-2xl border border-white/20 p-8 text-center">
+              <h3 className="text-2xl font-bold text-white mb-4">
+                Unlock Premium Features
+              </h3>
+              <p className="text-white/70 mb-6 max-w-2xl mx-auto">
+                Get advanced scam analysis, personalized coaching, and exclusive educational content 
+                for just $7/month.
               </p>
-              <CTAButton variant="secondary" className="w-full">
-                Upgrade Now - $7/month
-              </CTAButton>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Edit Goals Modal */}
-      {showEditGoals && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-surface rounded-xl p-8 max-w-md w-full">
-            <h3 className="text-xl font-bold text-text-primary mb-4">Edit Learning Profile</h3>
-            <p className="text-text-secondary mb-6">
-              This is a demo. In a real app, you could modify your learning preferences here.
-            </p>
-            <div className="flex space-x-3">
-              <CTAButton variant="outline" className="flex-1" onClick={() => setShowEditGoals(false)}>
-                Cancel
-              </CTAButton>
-              <CTAButton variant="primary" className="flex-1" onClick={() => setShowEditGoals(false)}>
-                Save Changes
+              <CTAButton className="text-lg px-8 py-4">
+                Upgrade to Premium
               </CTAButton>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }
+
+export default ProfilePage
